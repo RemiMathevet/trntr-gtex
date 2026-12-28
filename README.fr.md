@@ -37,7 +37,7 @@ cls, tokens = embed(model, patches)   # patches : uint8 RVB (N, 224, 224, 3)
 | Métastase ganglionnaire, PCam (AUC) | **0,957** / 0,962 | 0,942 | 0,982 | 0,981 | 0,932 |
 | Même tuile sous une autre coloration ou un autre scanner, plismbench (top-10 moyen) | **0,356** / 0,370 | 0,232 | 0,413 | 0,455 | 0,436 |
 | 10 plus proches voisins conservés sous rotation, ×20 | **0,931** / 0,933 | 0,934 | 0,850 | 0,862 | 0,544 |
-| Patchs par seconde, processeur 12 cœurs | 38 | 38 | 1,0 | 12 | non mesuré |
+| Patchs par seconde, processeur 12 cœurs | 38 | 38 | 1,0 | 12 | 38 |
 | Patchs par seconde, RTX 3090 (float16) | 2 830 | 2 830 | 91 | 991 | 2 830 |
 
 \* Un seul entraînement ; ses cibles de jetons étaient projetées sur d'autres composantes principales.

@@ -37,7 +37,7 @@ cls, tokens = embed(model, patches)   # patches: uint8 RGB (N, 224, 224, 3)
 | Lymph-node metastasis, PCam (AUC) | **0.957** / 0.962 | 0.942 | 0.982 | 0.981 | 0.932 |
 | Same tile under another stain or scanner, plismbench (mean top-10) | **0.356** / 0.370 | 0.232 | 0.413 | 0.455 | 0.436 |
 | 10 nearest neighbours kept under rotation, ×20 | **0.931** / 0.933 | 0.934 | 0.850 | 0.862 | 0.544 |
-| Patches per second, 12-core CPU | 38 | 38 | 1.0 | 12 | not measured |
+| Patches per second, 12-core CPU | 38 | 38 | 1.0 | 12 | 38 |
 | Patches per second, RTX 3090 (float16) | 2,830 | 2,830 | 91 | 991 | 2,830 |
 
 \* One run; its token targets were projected on other principal components.

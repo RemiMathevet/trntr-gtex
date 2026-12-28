@@ -74,7 +74,7 @@ def scanner_head(V, lam=0.1):         # V: (scanners, tiles, 384), `cls` of the 
 | Same tile on another scanner, among the 10 closest | Published weights | Second run |
 |---|---|---|
 | No head | 66% | 69% |
-| Head learned from one slide (median of 13 slides, one per staining; range) | 84% (80–86%) | 86% (84–87%) |
+| Head learned from one slide (median of 13 slides, one per staining; range) | 83% (80–86%) | 86% (84–87%) |
 | Head learned from all 13 slides | 86% | 88% |
 
 - **Test:** the head learned on 23 cores of the PLISM tissue microarray and was judged on the 23 others. In each pair of scans, one of the

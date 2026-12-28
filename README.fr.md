@@ -76,7 +76,7 @@ def scanner_head(V, lam=0.1):         # V : (scanners, tuiles, 384), `cls` des m
 | Même tuile sur un autre scanner, parmi les 10 plus proches | Poids publiés | Second entraînement |
 |---|---|---|
 | Sans tête | 66 % | 69 % |
-| Tête apprise sur une lame (médiane de 13 lames, une par coloration ; étendue) | 84 % (80–86 %) | 86 % (84–87 %) |
+| Tête apprise sur une lame (médiane de 13 lames, une par coloration ; étendue) | 83 % (80–86 %) | 86 % (84–87 %) |
 | Tête apprise sur les 13 lames | 86 % | 88 % |
 
 - **Test :** la tête a appris sur 23 carottes de la puce à tissus PLISM et elle est jugée sur les 23 autres. Dans chaque paire de scans,

@@ -4,7 +4,8 @@
 
 **A small open encoder for H&E histology.** TRNTR-S384-GTEX v1.3 is a ViT-S/14 (22 million parameters, 384 dimensions)
 distilled from **H-optimus-0** (Bioptimus, 1.1 billion parameters) on 1,753 public GTEx slides. It was trained on public
-data only, on one GPU at a time, and it encodes about 38 times faster than its teacher on a CPU.
+data only, on one GPU at a time, and it encodes about 38 times faster than its teacher on a CPU,
+and 31 times on an RTX 3090.
 
 **Status: research weights.** Not a medical device, not validated for diagnosis.
 
@@ -37,8 +38,11 @@ cls, tokens = embed(model, patches)   # patches: uint8 RGB (N, 224, 224, 3)
 | Same tile under another stain or scanner, plismbench (mean top-10) | **0.356** / 0.370 | 0.232 | 0.413 | 0.455 | 0.436 |
 | 10 nearest neighbours kept under rotation, ×20 | **0.931** / 0.933 | 0.934 | 0.850 | 0.862 | 0.544 |
 | Patches per second, 12-core CPU | 38 | 38 | 1.0 | 12 | not measured |
+| Patches per second, RTX 3090 (float16) | 2,830 | 2,830 | 91 | 991 | 2,830 |
 
 \* One run; its token targets were projected on other principal components.
+
+Patches per second: encoder only, without slide reading or tile decoding.
 
 **The published weights are the first run (bold).** The second run scored slightly higher on every line.
 

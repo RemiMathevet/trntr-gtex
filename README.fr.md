@@ -5,7 +5,7 @@
 **Un petit encodeur ouvert pour l'histologie H&E.** TRNTR-S384-GTEX v1.3 est un ViT-S/14 (22 millions de paramètres,
 384 dimensions) distillé de **H-optimus-0** (Bioptimus, 1,1 milliard de paramètres) sur 1 753 lames publiques GTEx. Il a été
 entraîné uniquement sur des données publiques, avec une seule carte graphique à la fois, et il encode environ 38 fois plus
-vite que son maître sur processeur.
+vite que son maître sur processeur, et 31 fois sur une RTX 3090.
 
 **Statut : poids de recherche.** Ce n'est pas un dispositif médical, et rien n'est validé pour le diagnostic.
 
@@ -38,8 +38,11 @@ cls, tokens = embed(model, patches)   # patches : uint8 RVB (N, 224, 224, 3)
 | Même tuile sous une autre coloration ou un autre scanner, plismbench (top-10 moyen) | **0,356** / 0,370 | 0,232 | 0,413 | 0,455 | 0,436 |
 | 10 plus proches voisins conservés sous rotation, ×20 | **0,931** / 0,933 | 0,934 | 0,850 | 0,862 | 0,544 |
 | Patchs par seconde, processeur 12 cœurs | 38 | 38 | 1,0 | 12 | non mesuré |
+| Patchs par seconde, RTX 3090 (float16) | 2 830 | 2 830 | 91 | 991 | 2 830 |
 
 \* Un seul entraînement ; ses cibles de jetons étaient projetées sur d'autres composantes principales.
+
+Patchs par seconde : encodeur seul, sans lecture de lame ni décodage des tuiles.
 
 **Les poids publiés sont ceux du premier entraînement (en gras).** Le second a fait un peu mieux sur
 chaque ligne.

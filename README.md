@@ -1,9 +1,6 @@
 ***English** | [Français](README.fr.md)*
 
-# NAViT: Not Another Vision Transformer
-
-*Home of the TRNTR-GTEX encoder. Not related to [NaViT](https://arxiv.org/abs/2307.06304) (Google DeepMind), a vision transformer for
-native image resolutions.*
+# TRNTR-GTEX
 
 **A small open encoder for H&E histology.** TRNTR-S384-GTEX v1.3 is a ViT-S/14 (22 million parameters, 384 dimensions)
 distilled from **H-optimus-0** (Bioptimus, 1.1 billion parameters) on 1,753 public GTEx slides. It was trained on public
@@ -41,15 +38,16 @@ cls, tokens = embed(model, patches)   # patches: uint8 RGB (N, 224, 224, 3)
 | 10 nearest neighbours kept under rotation, ×20 | **0.931** / 0.933 | 0.934 | 0.850 | 0.862 | 0.544 |
 | Patches per second, 12-core CPU | 38 | 38 | 1.0 | 12 | not measured |
 
-\* One run, trained with the earlier projection of the token targets (see below).
+\* One run; its token targets were projected on other principal components.
 
-**The published weights are the first run (bold),** as for version 1.2. The second run scored slightly higher on every line.
+**The published weights are the first run (bold).** The second run scored slightly higher on every line.
 
 - **Strengths:** cheap to run, stable when the patch is rotated or mirrored, and good at naming tissue when image colours
   have been processed differently.
 - **Main weakness: a change of scanner.** On 23 tissue cores never used in training, the same tile scanned on another scanner is
   among the 10 closest in 66% of cases (69% for the second run), against 84% for DINOv2-S, 77% for the teacher and 86% for H0-mini. Under another
-  staining it does as well as DINOv2-S (31% for both; teacher 35%). To match tiles across scanners, use one of the others.
+  staining it does as well as DINOv2-S (31% for both; teacher 35%). To match tiles across scanners, use one of the others, or keep the
+  speed of TRNTR-GTEX and add a small head (next section).
 - **Colour transfer mostly helps with the scanner:** one extra epoch with it raised that figure from 47% to 68%, against 24% to
   30% for another staining.
 - **The colorectal test is a test of colour robustness.** The probe learned on raw colours (NCT-CRC-HE-100K-NONORM) and was
@@ -57,12 +55,40 @@ cls, tokens = embed(model, patches)   # patches: uint8 RGB (N, 224, 224, 3)
   biobank, so it says nothing about transfer to another hospital.
 - **Training tissue is normal and adult** (40 tissue sites, post-mortem). Tumours were never shown to the student.
 
+## A small head for several scanners
+
+Scan **one slide** on each of your scanners, align the scans, and fit this linear layer. It maps each tile to the mean of its views;
+the encoder does not change, and the extra cost is one 384 × 384 matrix product.
+
+```python
+import numpy as np
+
+def scanner_head(V, lam=0.1):         # V: (scanners, tiles, 384), `cls` of the same tiles on each scanner
+    X, Y = V.reshape(-1, V.shape[-1]), np.tile(V.mean(0), (len(V), 1))
+    m, s = X.mean(0), X.std(0)
+    Z, T = (X - m) / s, (Y - m) / s
+    W = np.linalg.solve(Z.T @ Z / len(Z) + lam * np.eye(Z.shape[1]), Z.T @ T / len(Z))
+    return lambda cls: (cls - m) / s @ W
+```
+
+| Same tile on another scanner, among the 10 closest | Published weights | Second run |
+|---|---|---|
+| No head | 66% | 69% |
+| Head learned from one slide (median of 13 slides, one per staining; range) | 84% (80–86%) | 86% (84–87%) |
+| Head learned from all 13 slides | 86% | 88% |
+
+- **Test:** the head learned on 23 cores of the PLISM tissue microarray and was judged on the 23 others. In each pair of scans, one of the
+  two scanners was new to the head.
+- **Cost on the other tests** (head from 13 slides): at most 0.014 lost on the colorectal, PCam and rotation tests. Not measured
+  for the head from one slide.
+- **Limits:** one microarray, at ×20 only, and a microarray slide holds many tissues. A slide with a single tissue may do less well.
+- The larger encoders also gain from the head from 13 slides: 97% for H0-mini, 95% for the teacher, 91% for DINOv2-S.
+
 ## How it was trained
 
 - **Teacher targets,** computed once: H-optimus-0 class token, mean of the patch tokens, and maps of patch tokens (8×8, and
-  16×16 at ×20), projected on principal components.
-- **What changed from version 1.2:** this projection, now fitted on GTEx training slides alone. The token targets are also stored in
-  8 bits, and other GPUs were used. The scores stay at the same level.
+  16×16 at ×20), projected on principal components fitted
+  on GTEx training slides.
 - **Student:** DINOv2-S, fully fine-tuned for 3 epochs on 8.66 million patches; four linear heads, dropped after training;
   the loss is the sum of (1 − cosine similarity).
 - **Colour:** half of the patches are recoloured with the palette of another slide, using

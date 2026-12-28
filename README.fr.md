@@ -1,9 +1,6 @@
 *[English](README.md) | **Français***
 
-# NAViT : Not Another Vision Transformer
-
-*« Pas encore un transformeur de vision » : le dépôt de l'encodeur TRNTR-GTEX. Sans lien avec
-[NaViT](https://arxiv.org/abs/2307.06304) (Google DeepMind), un transformeur de vision pour images en résolution native.*
+# TRNTR-GTEX
 
 **Un petit encodeur ouvert pour l'histologie H&E.** TRNTR-S384-GTEX v1.3 est un ViT-S/14 (22 millions de paramètres,
 384 dimensions) distillé de **H-optimus-0** (Bioptimus, 1,1 milliard de paramètres) sur 1 753 lames publiques GTEx. Il a été
@@ -42,9 +39,9 @@ cls, tokens = embed(model, patches)   # patches : uint8 RVB (N, 224, 224, 3)
 | 10 plus proches voisins conservés sous rotation, ×20 | **0,931** / 0,933 | 0,934 | 0,850 | 0,862 | 0,544 |
 | Patchs par seconde, processeur 12 cœurs | 38 | 38 | 1,0 | 12 | non mesuré |
 
-\* Un seul entraînement, avec l'ancienne projection des cibles de jetons (voir plus bas).
+\* Un seul entraînement ; ses cibles de jetons étaient projetées sur d'autres composantes principales.
 
-**Les poids publiés sont ceux du premier entraînement (en gras),** comme pour la version 1.2. Le second a fait un peu mieux sur
+**Les poids publiés sont ceux du premier entraînement (en gras).** Le second a fait un peu mieux sur
 chaque ligne.
 
 - **Points forts :** peu coûteux, stable quand le patch est tourné ou retourné, et bon pour nommer un tissu dont les couleurs
@@ -52,7 +49,7 @@ chaque ligne.
 - **Principale faiblesse : le changement de scanner.** Sur 23 carottes de tissu jamais vues à l'entraînement, la même tuile
   numérisée sur un autre scanner est parmi les 10 plus proches dans 66 % des cas (69 % pour le second entraînement), contre 84 % pour DINOv2-S, 77 % pour le maître et
   86 % pour H0-mini. Sous une autre coloration, il fait aussi bien que DINOv2-S (31 % pour les deux ; maître 35 %). Pour apparier des
-  tuiles entre scanners, mieux vaut l'un des autres.
+  tuiles entre scanners, prendre l'un des autres, ou garder la vitesse de TRNTR-GTEX et lui ajouter une petite tête (section suivante).
 - **Le transfert de couleur aide surtout pour le scanner :** une époque de plus avec lui a fait passer ce chiffre de 47 à 68 %,
   contre 24 à 30 % pour une autre coloration.
 - **Le test colorectal est un test de résistance à la couleur.** La sonde apprend sur des couleurs brutes
@@ -60,12 +57,41 @@ chaque ligne.
   (CRC-VAL-HE-7K). Les lames des deux jeux viennent en partie de la même biobanque : ce test ne dit rien du passage à un autre hôpital.
 - **Le tissu d'entraînement est normal et adulte** (40 sites, post mortem). L'élève n'a jamais vu de tumeur.
 
+## Une petite tête pour plusieurs scanners
+
+Passer **une seule lame** sur chacun de ses scanners, recaler les images, puis ajuster cette couche linéaire. Elle envoie chaque tuile sur
+la moyenne de ses vues ; l'encodeur ne change pas, et le surcoût est un produit de matrice 384 × 384.
+
+```python
+import numpy as np
+
+def scanner_head(V, lam=0.1):         # V : (scanners, tuiles, 384), `cls` des mêmes tuiles sur chaque scanner
+    X, Y = V.reshape(-1, V.shape[-1]), np.tile(V.mean(0), (len(V), 1))
+    m, s = X.mean(0), X.std(0)
+    Z, T = (X - m) / s, (Y - m) / s
+    W = np.linalg.solve(Z.T @ Z / len(Z) + lam * np.eye(Z.shape[1]), Z.T @ T / len(Z))
+    return lambda cls: (cls - m) / s @ W
+```
+
+| Même tuile sur un autre scanner, parmi les 10 plus proches | Poids publiés | Second entraînement |
+|---|---|---|
+| Sans tête | 66 % | 69 % |
+| Tête apprise sur une lame (médiane de 13 lames, une par coloration ; étendue) | 84 % (80–86 %) | 86 % (84–87 %) |
+| Tête apprise sur les 13 lames | 86 % | 88 % |
+
+- **Test :** la tête a appris sur 23 carottes de la puce à tissus PLISM et elle est jugée sur les 23 autres. Dans chaque paire de scans,
+  l'un des deux scanners était nouveau pour la tête.
+- **Coût sur les autres tests** (tête apprise sur 13 lames) : au plus 0,014 de perdu sur les tests colorectal, PCam et rotation. Non mesuré
+  pour la tête apprise sur une lame.
+- **Limites :** une seule puce à tissus, à ×20 seulement, et une lame de puce porte beaucoup de tissus. Une lame à tissu unique peut faire
+  moins bien.
+- Les encodeurs plus gros gagnent aussi avec la tête apprise sur 13 lames : 97 % pour H0-mini, 95 % pour le maître, 91 % pour DINOv2-S.
+
 ## Comment il a été entraîné
 
 - **Cibles du maître,** calculées une fois : jeton de classe de H-optimus-0, moyenne des jetons de patch, et cartes de jetons
-  (8×8, et 16×16 à ×20), projetées sur des composantes principales.
-- **Ce qui change depuis la version 1.2 :** cette projection, maintenant ajustée sur les seules lames GTEx d'entraînement. Les cibles
-  de jetons sont aussi stockées en 8 bits, et les cartes graphiques sont différentes. Les scores restent au même niveau.
+  (8×8, et 16×16 à ×20), projetées sur des composantes principales ajustées
+  sur les lames GTEx d'entraînement.
 - **Élève :** DINOv2-S, entièrement réentraîné pendant 3 époques sur 8,66 millions de patchs ; quatre têtes linéaires, jetées
   ensuite ; la perte est la somme des (1 − similarité cosinus).
 - **Couleur :** la moitié des patchs est recolorée avec la palette d'une autre lame, avec

@@ -76,12 +76,16 @@ def scanner_head(V, lam=0.1):         # V : (scanners, tuiles, 384), `cls` des m
 | Même tuile sur un autre scanner, parmi les 10 plus proches | Poids publiés | Second entraînement |
 |---|---|---|
 | Sans tête | 66 % | 69 % |
+| Sans tête, moyenne de lame retirée (aucun scan apparié) | 78 % | 81 % |
 | Tête apprise sur une lame (médiane de 13 lames, une par coloration ; étendue) | 83 % (80–86 %) | 86 % (84–87 %) |
 | Tête apprise sur les 13 lames | 86 % | 88 % |
 
 - **Test :** la tête a appris sur 23 carottes de la puce à tissus PLISM et elle est jugée sur les 23 autres. Dans chaque paire de scans,
   l'un des deux scanners était nouveau pour la tête.
-- **Coût sur les autres tests** (tête apprise sur 13 lames) : au plus 0,014 de perdu sur les tests colorectal, PCam et rotation. Non mesuré
+- **Moyenne de lame retirée :** soustraire de chaque `cls` le `cls` moyen de sa lame. L'effet sur la reconnaissance du tissu n'a pas été
+  mesuré pour ce modèle.
+- **Coût sur les autres tests** (tête apprise sur 13 lames) : au plus 0,014 de perdu sur les tests colorectal, PCam et rotation. Les tests
+  colorectal et PCam passent par un classifieur linéaire, presque aveugle à une tête linéaire : ils disent donc peu de chose ici. Non mesuré
   pour la tête apprise sur une lame.
 - **Limites :** une seule puce à tissus, à ×20 seulement, et une lame de puce porte beaucoup de tissus. Une lame à tissu unique peut faire
   moins bien.

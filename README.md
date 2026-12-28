@@ -74,13 +74,16 @@ def scanner_head(V, lam=0.1):         # V: (scanners, tiles, 384), `cls` of the 
 | Same tile on another scanner, among the 10 closest | Published weights | Second run |
 |---|---|---|
 | No head | 66% | 69% |
+| No head, slide mean removed (no paired scan needed) | 78% | 81% |
 | Head learned from one slide (median of 13 slides, one per staining; range) | 83% (80–86%) | 86% (84–87%) |
 | Head learned from all 13 slides | 86% | 88% |
 
 - **Test:** the head learned on 23 cores of the PLISM tissue microarray and was judged on the 23 others. In each pair of scans, one of the
   two scanners was new to the head.
-- **Cost on the other tests** (head from 13 slides): at most 0.014 lost on the colorectal, PCam and rotation tests. Not measured
-  for the head from one slide.
+- **Slide mean removed:** subtract from each `cls` the mean `cls` of its slide. The effect on tissue naming was not measured for this model.
+- **Cost on the other tests** (head from 13 slides): at most 0.014 lost on the colorectal, PCam and rotation tests. The colorectal and
+  PCam tests use a linear classifier, which is almost blind to a linear head, so they say little here. Not measured for the head from one
+  slide.
 - **Limits:** one microarray, at ×20 only, and a microarray slide holds many tissues. A slide with a single tissue may do less well.
 - The larger encoders also gain from the head from 13 slides: 97% for H0-mini, 95% for the teacher, 91% for DINOv2-S.
 

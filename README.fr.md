@@ -58,7 +58,9 @@ chaque ligne.
 - **Le test colorectal est un test de résistance à la couleur.** La sonde apprend sur des couleurs brutes
   (NCT-CRC-HE-100K-NONORM) et elle est jugée sur d'autres patients, dont les patchs ont été normalisés en couleur
   (CRC-VAL-HE-7K). Les lames des deux jeux viennent en partie de la même biobanque : ce test ne dit rien du passage à un autre hôpital.
-- **Le tissu d'entraînement est normal et adulte** (40 sites, post mortem). L'élève n'a jamais vu de tumeur.
+- **Le tissu d'entraînement est adulte, non tumoral et post mortem** (40 sites). Il ne vaut pas une histologie normale de pièce
+  opératoire : sur les 1 207 lames d'entraînement dont l'autolyse est cotée (sur 1 753), 14 % n'en montrent pas, 52 % une légère,
+  25 % une modérée et 9 % une sévère. L'élève n'a jamais vu de tumeur.
 
 ## Une petite tête pour plusieurs scanners
 

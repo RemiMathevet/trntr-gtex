@@ -57,7 +57,9 @@ Patches per second: encoder only, without slide reading or tile decoding.
 - **The colorectal test is a test of colour robustness.** The probe learned on raw colours (NCT-CRC-HE-100K-NONORM) and was
   tested on other patients whose patches had been colour-normalised (CRC-VAL-HE-7K). Slides of both sets come in part from the same
   biobank, so it says nothing about transfer to another hospital.
-- **Training tissue is normal and adult** (40 tissue sites, post-mortem). Tumours were never shown to the student.
+- **Training tissue is adult, non-tumour and post-mortem** (40 tissue sites). It is not equivalent to normal surgical histology: of
+  the 1,207 training slides with a known autolysis score (out of 1,753), 14% show none, 52% mild, 25% moderate and 9% severe autolysis.
+  Tumours were never shown to the student.
 
 ## A small head for several scanners
 

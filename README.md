@@ -1,6 +1,9 @@
 ***English** | [Français](README.fr.md)*
 
-# TRNTR-GTEX
+# NAViT: Not Another Vision Transformer
+
+*Home of the TRNTR-GTEX encoder. Not related to [NaViT](https://arxiv.org/abs/2307.06304) (Google DeepMind), a vision transformer for
+native image resolutions.*
 
 **A small open encoder for H&E histology.** TRNTR-S384-GTEX v1.3 is a ViT-S/14 (22 million parameters, 384 dimensions)
 distilled from **H-optimus-0** (Bioptimus, 1.1 billion parameters) on 1,753 public GTEx slides. It was trained on public

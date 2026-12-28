@@ -85,8 +85,8 @@ def scanner_head(V, lam=0.1):         # V: (scanners, tiles, 384), `cls` of the 
   PCam tests use a linear classifier, which is almost blind to a linear head, so they say little here. Not measured for the head from one
   slide.
 - **Limits:** one microarray, at ×20 only, and a microarray slide holds many tissues. A slide with a single tissue may do less well.
-- **Learn the head on your own slides.** A head learned on PLISM does not transfer reliably: it helped slightly on canine slides from five
-  scanners, but made results worse on another collection.
+- **Learn the head on your own slides.** Do not assume that a head learned on PLISM transfers; it helped slightly on canine slides from
+  five scanners.
 - The larger encoders also gain from the head from 13 slides: 97% for H0-mini, 95% for the teacher, 91% for DINOv2-S.
 
 ## How it was trained

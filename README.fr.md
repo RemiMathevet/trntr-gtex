@@ -89,8 +89,8 @@ def scanner_head(V, lam=0.1):         # V : (scanners, tuiles, 384), `cls` des m
   pour la tête apprise sur une lame.
 - **Limites :** une seule puce à tissus, à ×20 seulement, et une lame de puce porte beaucoup de tissus. Une lame à tissu unique peut faire
   moins bien.
-- **La tête s'apprend sur vos propres lames.** Une tête apprise sur PLISM ne se transporte pas de façon fiable : elle a un peu aidé sur des
-  lames de chien passées sur cinq scanners, mais elle a dégradé les résultats sur une autre collection.
+- **La tête s'apprend sur vos propres lames.** Ne supposez pas qu'une tête apprise sur PLISM se transporte ; elle a un peu aidé sur des lames
+  de chien passées sur cinq scanners.
 - Les encodeurs plus gros gagnent aussi avec la tête apprise sur 13 lames : 97 % pour H0-mini, 95 % pour le maître, 91 % pour DINOv2-S.
 
 ## Comment il a été entraîné

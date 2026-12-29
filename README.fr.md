@@ -113,6 +113,14 @@ def scanner_head(V, lam=0.1):         # V : (scanners, tuiles, 384), `cls` des m
 
 81 donneurs ont été tenus à part de l'entraînement. Un manuscrit décrivant la méthode et tous les bancs est en préparation.
 
+## En cours
+
+**Version GTEx + TCGA.** Même recette que la v1.3, mais la moitié des lames GTEx est remplacée par des lames de tumeurs TCGA
+(876 lames TCGA et 877 GTEx, toutes publiques). Le calcul est en cours.
+
+Elle ne sera publiée que si elle repère mieux les métastases ganglionnaires que la v1.3, selon un critère fixé avant
+l'entraînement. Un essai court a déjà montré une contrepartie : elle suit un peu moins bien son maître sur les tissus GTEx.
+
 ## Licence et crédits
 
 Apache 2.0. Architecture et poids initiaux : DINOv2 (Meta AI, Apache 2.0). Distillé de H-optimus-0 (Bioptimus, Apache 2.0) ;

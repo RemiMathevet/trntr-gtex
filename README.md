@@ -110,6 +110,14 @@ def scanner_head(V, lam=0.1):         # V: (scanners, tiles, 384), `cls` of the 
 
 81 donors were held out from training. A manuscript describing the method and all benchmarks is in preparation.
 
+## In progress
+
+**GTEx + TCGA version.** Same recipe as v1.3, but half of the GTEx slides are replaced with TCGA tumour slides
+(876 TCGA and 877 GTEx slides, all public). It is being computed now.
+
+It will be released only if it detects lymph-node metastases better than v1.3, by a criterion set before training.
+A short trial has already shown a trade-off: it follows its teacher slightly less closely on GTEx tissue.
+
 ## Licence and credits
 
 Apache 2.0. Architecture and initial weights: DINOv2 (Meta AI, Apache 2.0). Distilled from H-optimus-0 (Bioptimus, Apache
